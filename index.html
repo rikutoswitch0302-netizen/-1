@@ -1,0 +1,394 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>感情の調整役 診断ワークシート</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@500;700;900&family=Noto+Sans+JP:wght@300;400;500;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg: #10141a;
+    --bg-card: #171c23;
+    --ink: #eef0f3;
+    --ink-dim: #aab2bd;
+    --line: #2a313b;
+    --accent-teal: #6f97a6;
+    --accent-sand: #c9a66b;
+  }
+  *{box-sizing:border-box; margin:0; padding:0;}
+  html,body{
+    background: var(--bg);
+    color: var(--ink);
+    font-family: 'Noto Sans JP', sans-serif;
+    min-height:100%;
+  }
+  .wrap{
+    max-width: 480px;
+    margin: 0 auto;
+    min-height: 100vh;
+    display:flex;
+    flex-direction:column;
+    padding: 28px 24px 60px;
+  }
+
+  .progress{ display:flex; gap:5px; margin-bottom: 28px; }
+  .progress .seg{ flex:1; height: 3px; background: var(--line); border-radius: 2px; overflow:hidden; }
+  .progress .seg .fill{ height:100%; width:0%; background: var(--accent-teal); transition: width .35s ease; }
+
+  .eyebrow{
+    font-family:'Zen Kaku Gothic New', sans-serif;
+    font-weight:700; font-size: 11px; letter-spacing: 0.18em;
+    color: var(--accent-teal); text-transform: uppercase; margin-bottom: 10px;
+  }
+
+  h1{ font-family:'Zen Kaku Gothic New', sans-serif; font-weight: 900; font-size: 22px; line-height: 1.5; margin-bottom: 14px; }
+  p.lead{ color: var(--ink-dim); font-size: 14px; line-height: 1.9; margin-bottom: 8px; }
+
+  .ripple{ width: 34px; height: 2px; background: var(--accent-teal); margin: 18px 0 22px; position:relative; }
+  .ripple::after{ content:''; position:absolute; left:42px; top:-1px; width:10px; height:2px; background: var(--accent-teal); opacity:.5; }
+
+  .screen{ display:none; flex:1; flex-direction:column; }
+  .screen.active{ display:flex; animation: fadeIn .35s ease; }
+  @keyframes fadeIn{ from{opacity:0; transform:translateY(6px);} to{opacity:1; transform:translateY(0);} }
+
+  .qtext{ font-family:'Zen Kaku Gothic New', sans-serif; font-weight: 700; font-size: 19px; line-height: 1.6; margin-bottom: 24px; }
+
+  .choices{ display:flex; flex-direction:column; gap:12px; }
+  .choice{
+    text-align:left; background: var(--bg-card); border: 1px solid var(--line); color: var(--ink);
+    font-family:'Noto Sans JP', sans-serif; font-size: 14.5px; line-height: 1.7;
+    padding: 16px 18px; border-radius: 4px; cursor:pointer;
+    transition: border-color .2s ease, background .2s ease;
+  }
+  .choice:hover, .choice:focus-visible{ border-color: var(--accent-teal); background: #1b222b; outline: none; }
+
+  .start-btn, .cta-btn{
+    margin-top: auto; background: var(--accent-teal); color: #10141a; border: none;
+    font-family:'Zen Kaku Gothic New', sans-serif; font-weight: 700; font-size: 15px;
+    padding: 16px 20px; border-radius: 4px; cursor: pointer; letter-spacing: 0.02em;
+  }
+  .start-btn:hover, .cta-btn:hover{ opacity:.9; }
+
+  .type-label{ font-family:'Zen Kaku Gothic New', sans-serif; font-weight: 900; font-size: 23px; line-height: 1.5; margin-bottom: 18px; }
+  .type-desc{ color: var(--ink); font-size: 14.5px; line-height: 2; white-space: pre-line; margin-bottom: 24px; }
+
+  /* score bars */
+  .score-panel{ margin-bottom: 26px; }
+  .score-row{ margin-bottom: 14px; }
+  .score-row .row-top{ display:flex; justify-content:space-between; font-size: 12.5px; color: var(--ink-dim); margin-bottom: 6px; }
+  .score-row .row-top .axis-name{ color: var(--ink); font-weight:500; }
+  .bar-track{ height: 8px; background: var(--line); border-radius: 4px; overflow:hidden; }
+  .bar-fill{ height: 100%; background: var(--accent-teal); width:0%; border-radius:4px; transition: width .6s ease; }
+
+  .next-step-box{ background: var(--bg-card); border: 1px solid var(--line); border-radius: 4px; padding: 18px; margin-bottom: 20px; }
+  .next-step-box .label{ font-family:'Zen Kaku Gothic New', sans-serif; font-weight: 700; font-size: 11px; letter-spacing: .12em; color: var(--accent-teal); margin-bottom: 8px; }
+  .next-step-box .body{ font-size: 14px; line-height: 1.9; white-space: pre-line; }
+
+  .pain-box{ background: #1a1416; border: 1px solid rgba(180,90,90,0.28); border-radius: 4px; padding: 18px; margin-bottom: 20px; }
+  .pain-box .label{ font-family:'Zen Kaku Gothic New', sans-serif; font-weight: 700; font-size: 11px; letter-spacing: .12em; color: #c98a8a; margin-bottom: 8px; }
+  .pain-box .body{ font-size: 14px; line-height: 1.9; white-space: pre-line; color: var(--ink); }
+
+  .gain-box{ background: #131c1a; border: 1px solid rgba(111,166,140,0.32); border-radius: 4px; padding: 18px; margin-bottom: 20px; }
+  .gain-box .label{ font-family:'Zen Kaku Gothic New', sans-serif; font-weight: 700; font-size: 11px; letter-spacing: .12em; color: #7fb89c; margin-bottom: 8px; }
+  .gain-box .body{ font-size: 14px; line-height: 1.9; white-space: pre-line; color: var(--ink); }
+
+  .send-box{ text-align: center; padding: 4px 8px 0; }
+  .send-box-label{ font-family:'Zen Kaku Gothic New', sans-serif; font-weight: 700; font-size: 12px; color: var(--ink-dim); margin-bottom: 6px; }
+  .send-box-text{ font-size: 13px; color: var(--ink); line-height: 1.7; }
+
+  .cta-box{ background: linear-gradient(160deg, #1a1510 0%, #171c23 60%); border: 1px solid rgba(201,166,107,0.35); border-radius: 4px; padding: 20px; margin-top: 8px; }
+  .cta-box .body{ font-size: 14px; line-height: 1.9; color: var(--accent-sand); white-space: pre-line; margin-bottom: 14px; }
+
+  .restart{ margin-top: 18px; background: none; border: none; color: var(--ink-dim); font-size: 12.5px; text-decoration: underline; cursor: pointer; align-self: center; }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="progress" id="progressBar"></div>
+
+  <!-- START -->
+  <div class="screen active" id="screen-start">
+    <div class="eyebrow">無料診断ワークシート・全10問</div>
+    <h1>あなたの"調整役"タイプを<br>4つの軸で診断します</h1>
+    <div class="ripple"></div>
+    <p class="lead">家族・対人・恋愛・感覚の4つの軸から、あなたがどこで一番"調整役"になりやすいかを診断します。</p>
+    <p class="lead">質問はすべて選ぶだけ。所要時間、約2分。</p>
+    <button class="start-btn" onclick="goTo(0)">診断をはじめる →</button>
+  </div>
+
+  <!-- Questions injected here by JS -->
+  <div id="questionsContainer"></div>
+
+  <!-- RESULT -->
+  <div class="screen" id="screen-result">
+    <div class="eyebrow">診断結果</div>
+    <div class="type-label" id="resultLabel"></div>
+    <div class="type-desc" id="resultDesc"></div>
+
+    <div class="score-panel" id="scorePanel"></div>
+
+    <div class="pain-box">
+      <div class="label">このまま何も変えずにいると</div>
+      <div class="body" id="resultPain"></div>
+    </div>
+
+    <div class="gain-box">
+      <div class="label">そんなあなたに、こんな理想の姿を</div>
+      <div class="body" id="resultGain"></div>
+    </div>
+
+    <div class="next-step-box">
+      <div class="label">そのためにできること</div>
+      <div class="body" id="resultNext"></div>
+    </div>
+
+    <div class="cta-box">
+      <div class="body">どのタイプであっても、それは"生き延びるための術"でした。
+
+その術は、卒業できます。
+
+まずは15分、無料でお話しします。</div>
+      <div class="eyebrow" style="color:var(--accent-sand);">@call_me__riku</div>
+    </div>
+
+    <div class="send-box">
+      <div class="send-box-label">下のボタンからメッセージを送れます</div>
+      <div class="send-box-text" id="sendText">「診断結果を送ってください」とだけ送っていただければ大丈夫です</div>
+    </div>
+
+    <a class="start-btn" id="dmLink" href="#" rel="noopener" style="text-align:center; text-decoration:none; display:block; margin-top:14px;">Instagramで開く →</a>
+
+    <button class="restart" onclick="restart()">もう一度診断する</button>
+  </div>
+
+</div>
+
+<script>
+  const IG_USERNAME = "call_me__riku"; // ← Instagramのユーザーネームをここに設定
+  // ===== Questions: each has axis (F/S/R/P) and point value on "yes" =====
+  const questions = [
+    { text: "実家に帰ると、態度や話し方が変わる気がする", axis: "F" },
+    { text: "家族の誰かが揉めそうになると、つい間に入ってしまう", axis: "F" },
+    { text: "親の将来について考えると、心が重くなる", axis: "F" },
+    { text: "頼まれると、反射的に引き受けてしまう", axis: "S" },
+    { text: "\"頼れる人\"と言われることが多い", axis: "S" },
+    { text: "自分から誰かに相談するのは、あまり得意じゃない", axis: "S" },
+    { text: "デートや外出で、行きたい場所より相手の希望を優先しがち", axis: "R" },
+    { text: "パートナーの家族や友人にまで、気を遣いすぎてしまう", axis: "R" },
+    { text: "「やりたいことは?」と聞かれると、他の人の答えを参考にしてしまう", axis: "P" },
+    { text: "休日、何をしたいかすぐに思い浮かばないことが多い", axis: "P" }
+  ];
+
+  const maxScore = { F: 3, S: 3, R: 2, P: 2 };
+  const scores = { F: 0, S: 0, R: 0, P: 0 };
+
+  const axisMeta = {
+    F: { name: "家族軸", full: "家庭内調整役" },
+    S: { name: "対人軸", full: "対人配慮" },
+    R: { name: "恋愛軸", full: "恋愛調整" },
+    P: { name: "感覚軸", full: "感覚麻痺" }
+  };
+
+  // ===== Build question screens =====
+  const container = document.getElementById('questionsContainer');
+  questions.forEach((q, i) => {
+    const div = document.createElement('div');
+    div.className = 'screen';
+    div.id = 'screen-q' + i;
+    div.innerHTML = `
+      <div class="eyebrow">Q${i+1} / ${questions.length}</div>
+      <div class="qtext">${q.text}</div>
+      <div class="choices">
+        <button class="choice" onclick="answer(${i}, true)">はい、当てはまる</button>
+        <button class="choice" onclick="answer(${i}, false)">いいえ、あまり当てはまらない</button>
+      </div>
+    `;
+    container.appendChild(div);
+  });
+
+  // ===== Progress bar segments (start + 10 questions + result implicit) =====
+  const progressBar = document.getElementById('progressBar');
+  for(let i=0;i<questions.length;i++){
+    const seg = document.createElement('div');
+    seg.className = 'seg';
+    seg.innerHTML = '<div class="fill"></div>';
+    progressBar.appendChild(seg);
+  }
+
+  function updateProgress(qIndex){
+    const fills = progressBar.querySelectorAll('.fill');
+    fills.forEach((f, i) => { f.style.width = (i <= qIndex) ? '100%' : '0%'; });
+  }
+
+  function goTo(qIndex){
+    document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+    if(qIndex === -1){
+      document.getElementById('screen-start').classList.add('active');
+    } else if(qIndex >= questions.length){
+      showResult();
+    } else {
+      document.getElementById('screen-q' + qIndex).classList.add('active');
+      updateProgress(qIndex - 1);
+    }
+    window.scrollTo({top:0, behavior:'smooth'});
+  }
+
+  function answer(qIndex, val){
+    if(val){ scores[questions[qIndex].axis] += 1; }
+    goTo(qIndex + 1);
+  }
+
+  function restart(){
+    Object.keys(scores).forEach(k => scores[k] = 0);
+    goTo(-1);
+  }
+
+  // ===== Result logic (PAS構成: 症状の確認 → 痛みの直視 → 必要なこと・次の一歩) =====
+  const singleTypes = {
+    F: {
+      label: "家庭内調整役タイプ",
+      desc: "家族の間で、自然と\"仲裁役・世話役\"になっていませんか。\n\n実家に帰った瞬間、無意識に昔と同じスイッチが入る。それは今も現役で、その役割を生きているということです。",
+      pain: "このまま何も変えずにいると、親が高齢になるにつれて、その役割はもっと重くなっていきます。\n\n実家に帰るたびに消耗し、常に人の機嫌を伺いながら生活する癖が、他の人間関係にも広がっていく。罪悪感で自分の意見が言えないまま、頑張っているのに満たされない感覚だけが積み重なります。\n\nそれは単なる疲労にとどまりません。自分の意思ややりたいこと、自分の心の感覚そのものが鈍っていき、感情を素通りさせる\"パススルー機能\"が、潜在意識の中により深く定着していきます。\n\n数年後、気づけば\"家族の調整役\"としての人生を、自分で選んだ覚えもないまま生きているかもしれません。",
+      gain: "実家に帰っても、必要以上に自分をすり減らさなくなります。\n\n家族の問題に「間に入るかどうか」を、その都度、自分で選べるようになる。\n\n「本当は旅行に行きたい」「今日はゆっくり休みたい」——そんな自分のやりたいことが、迷いなく浮かんでくるようになります。\n\n誰かと一緒にいても、自分が今どう感じているか(嬉しい、疲れた、もう十分)がその場でちゃんと分かり、それを口に出すことにためらいがなくなっていく。\n\n親のことは大切に思いながらも、あなた自身の生活・時間・エネルギーが、ちゃんとあなたのものとして残っている状態です。",
+      next: "そのために作ったのが、\"感情の調整役の卒業プログラム\"です。\n\nこのプログラムでは、家族の課題とあなたの課題を分けて考える視点を、具体的な場面ごとに練習していきます。"
+    },
+    S: {
+      label: "対人配慮タイプ",
+      desc: "職場や友人関係で、\"頼れる人\"のポジションを引き受けやすくなっていませんか。\n\nそれは性格ではなく、\"断ると何かが崩れる\"という体が覚えた警戒心かもしれません。",
+      pain: "このパターンを放置すると、頼まれごとは増える一方で、あなたの時間とエネルギーは削られ続けます。\n\n断れず後で後悔することを繰り返し、常にエネルギー切れで、休んでも疲れが取れない状態が当たり前になっていく。\n\nそれは単なる疲労にとどまりません。自分の意思ややりたいこと、自分の心の感覚そのものが鈍っていき、感情を素通りさせる\"パススルー機能\"が、潜在意識の中により深く定着していきます。\n\n数年後、本当にやりたい仕事や人間関係より、\"頼れる人\"であり続けることを優先し、選べたはずの道を選べないまま消耗していく——そんな未来が待っているかもしれません。",
+      gain: "頼まれごとを、罪悪感なく「今回は無理です」と言えるようになります。\n\n断っても関係が壊れないことを、実感として知っている状態。\n\n「本当はこの仕事がしたい」「この人ともっと関わりたい」——そんな自分のやりたいことが、他人の顔色より先に浮かんでくるようになります。\n\n断った後に感じていた罪悪感の代わりに、自分を尊重できた満足感を感じられるようになり、それを実際の行動に移せるようになっていく。\n\n本当にやりたい仕事や人間関係に、自分の時間とエネルギーを使えるようになっていきます。",
+      next: "そのために作ったのが、\"感情の調整役の卒業プログラム\"です。\n\nこのプログラムでは、罪悪感を感じても選ばない力を、小さな\"NO\"の練習から段階的に育てていきます。"
+    },
+    R: {
+      label: "恋愛調整タイプ",
+      desc: "恋愛やパートナーシップの場面で、自分の希望より相手を優先していませんか。\n\nそれは優しさというより、\"自分の希望を出す\"感覚が分からなくなっているサインかもしれません。",
+      pain: "このまま自分の希望を出せないままだと、対等な関係は築けず、\"合わせること\"でしか関係を保てなくなっていきます。\n\n本当の気持ちを誰にも話せない孤独感を抱えながら、恋愛や友人関係で\"重い人\"を無意識に引き寄せてしまうことも増えていく。\n\nそれは単なる疲労にとどまりません。自分の意思ややりたいこと、自分の心の感覚そのものが鈍っていき、感情を素通りさせる\"パススルー機能\"が、潜在意識の中により深く定着していきます。\n\n数年後、結婚や将来を考える段階になっても、自分が本当は何を望んでいるのか分からないまま、大事な決断を相手任せにしてしまうかもしれません。",
+      gain: "「私はこうしたい」と、自然に言葉にできるようになります。\n\n相手に合わせることと、自分を消すことの違いが分かるようになる。\n\nデートの行き先も、週末の過ごし方も、「本当はこうしたい」という気持ちがその場で分かり、それを言葉にして行動に移せるようになっていきます。\n\n自分の希望を伝えることに、罪悪感ではなく、自分を尊重できている安心感を感じられるようになる。\n\n対等な関係の中で、安心して自分の希望を出せる——そんなパートナーシップを築けるようになっていきます。",
+      next: "そのために作ったのが、\"感情の調整役の卒業プログラム\"です。\n\nこのプログラムでは、自分の希望を言葉にする練習と、内側の感覚を取り戻すワークを通して、その感覚を少しずつ育てていきます。"
+    },
+    P: {
+      label: "感覚麻痺タイプ",
+      desc: "自分が何を感じ、何を望んでいるかが分かりにくくなっていませんか。\n\nこれは自分がないのではなく、感情が\"素通り\"する状態(パススルー状態)に慣れてしまっているだけです。",
+      pain: "この状態を放置すると、何が好きで、何が嫌いで、何をしたいのかが、これから先もずっと分からないままになります。\n\n頑張っているのに満たされない感覚を抱えたまま、このパターンが一生続くのではという漠然とした恐怖だけが積み重なっていく。\n\nそれは単なる疲労にとどまりません。自分の意思ややりたいこと、自分の心の感覚そのものがさらに鈍っていき、感情を素通りさせる\"パススルー機能\"が、潜在意識の中により深く定着していきます。\n\n周りが結婚し、キャリアを築き、自分の人生を選んでいく中、あなただけが\"なんとなく\"時間をやり過ごし続ける——そんな数年後になっているかもしれません。",
+      gain: "「今、嬉しい」「今、嫌だ」と、自分の感情がその場でちゃんと分かるようになります。\n\n何をしたいか聞かれた時、他人の答えを探す前に、自分の中から答えが出てくる状態。\n\n「これがやりたい」と思ったら、他人の反応を気にする前に、まず自分がそれを行動に移せるようになっていく。\n\n感じたことを感じたままに扱えるようになり、自分の感情や願いを尊重することが、特別なことではなく当たり前になります。\n\n休日、何をするか自分で決められることが、当たり前になっていきます。",
+      next: "そのために作ったのが、\"感情の調整役の卒業プログラム\"です。\n\nこのプログラムでは、感情を\"自分のもの\"として感じ直す練習を、丁寧なステップで行っていきます。"
+    }
+  };
+
+  const comboTypes = {
+    "F,S": {
+      label: "家庭内×対人 複合タイプ",
+      desc: "家族の中でも、職場や友人関係でも、\"間を取り持つ役\"が自動的に発動していませんか。\n\n場所を問わず、その役割があなたの標準モードになっているのかもしれません。",
+      pain: "このまま放っておくと、休まる場所がどこにもなくなります。\n\n家に帰っても、職場にいても、常に人の機嫌を伺い、罪悪感で自分の意見が言えないまま気を張り続ける。常にエネルギー切れの状態が、\"普通\"になっていきます。\n\nそれは単なる疲労にとどまりません。自分の意思ややりたいこと、自分の心の感覚そのものが鈍っていき、感情を素通りさせる\"パススルー機能\"が、潜在意識の中により深く定着していきます。\n\n数年後、心から安心できる場所が一つもないまま、疲れ切った状態が当たり前になっているかもしれません。",
+      gain: "家庭でも職場でも、\"間を取り持つかどうか\"を自分で選べるようになります。\n\n気を張らなくていい時間が、生活の中にちゃんと存在するようになる。\n\n「今日はこれがしたい」という自分のやりたいことが、家庭・職場どちらの顔色にも左右されず、はっきり浮かんでくるようになっていく。\n\n感じている疲れや違和感を、我慢せず自分で認めて、休むという行動に移せるようになります。\n\nどこにいても、心から力を抜ける瞬間を持てる状態になっていきます。",
+      next: "そのために作ったのが、\"感情の調整役の卒業プログラム\"です。\n\nこのプログラムでは、「これは自分の課題か」を確認する習慣を、家庭・対人それぞれの場面に分けて練習していきます。"
+    },
+    "F,R": {
+      label: "家庭内×恋愛 複合タイプ",
+      desc: "家族の中で担ってきた調整役が、恋愛関係の中でも同じように現れていませんか。\n\n家族に対する反応のクセが、そのままパートナーシップにも持ち込まれているサインです。",
+      pain: "このパターンが続くと、家族との関係で消耗した分を、恋愛でも同じように消耗し続けることになります。\n\n本当の気持ちを誰にも話せない孤独感が、家族にもパートナーにも向けられるようになり、罪悪感で自分の意見がますます言えなくなっていく。\n\nそれは単なる疲労にとどまりません。自分の意思ややりたいこと、自分の心の感覚そのものが鈍っていき、感情を素通りさせる\"パススルー機能\"が、潜在意識の中により深く定着していきます。\n\n数年後、家族にもパートナーにも本音を言えないまま、誰といても\"自分を出せない\"という孤独感だけが積み重なっていくかもしれません。",
+      gain: "家族との間で染み付いた反応と、恋愛での自分の反応を、切り分けて見られるようになります。\n\nパートナーには、家族とは違う、あなた本来の自然な自分で関われるようになる。\n\n「本当はこうしたい」という気持ちが、家族といる時とは違う自然な形で出てくるようになり、それをパートナーに伝えて行動に移せるようになっていく。\n\n自分の感情を、家族の反応を気にせず、その場で素直に感じられるようになります。\n\n誰といても\"自分を出せない\"感覚から、少しずつ解放されていきます。",
+      next: "そのために作ったのが、\"感情の調整役の卒業プログラム\"です。\n\nこのプログラムでは、家族の中で染み付いた反応と、恋愛での自分の反応のつながりに向き合い、意識的に手放す練習をしていきます。"
+    },
+    "F,P": {
+      label: "家庭内×感覚 複合タイプ",
+      desc: "家族の中での調整役が強い一方、自分の感覚そのものも掴みにくくなっていませんか。\n\n家族のために感じないようにしてきた感情が、他の場面でも\"素通り\"してしまっているのかもしれません。",
+      pain: "このままだと、家族との関係で感じないようにしてきた感情が、あなたの人生全体を\"感じられないもの\"にしていきます。\n\n常にエネルギー切れで、休んでも疲れが取れない状態が続きながら、自分が何をしたいのか分からない感覚がさらに強まっていく。\n\nそれは単なる疲労にとどまりません。自分の意思ややりたいこと、自分の心の感覚そのものがますます鈍っていき、感情を素通りさせる\"パススルー機能\"が、潜在意識の中により深く定着していきます。\n\n数年後、大事な選択の場面でも「自分がどうしたいか」が分からず、いつも周りに決めてもらう人生になっているかもしれません。",
+      gain: "家族のために塞いできた感情に、少しずつ気づけるようになります。\n\n大事な選択の場面で、「自分はこうしたい」という感覚が戻ってくる。\n\n仕事も、住む場所も、関わる人も——「自分はどうしたいか」がその都度はっきり分かり、それを実際の行動として選べるようになっていく。\n\n喜び、怒り、悲しみといった感情が、その場でちゃんと感じられるようになり、自分を後回しにしなくなります。\n\n周りに決めてもらうのではなく、自分の人生を自分で選んでいる実感を持てるようになります。",
+      next: "そのために作ったのが、\"感情の調整役の卒業プログラム\"です。\n\nこのプログラムでは、家族の中で塞いできた感情に、安全な形で気づき直すワークを行っていきます。"
+    },
+    "S,R": {
+      label: "対人×恋愛 複合タイプ",
+      desc: "職場や友人関係だけでなく、恋愛関係でも\"頼れる人・合わせる人\"を演じていませんか。\n\n人と関わるあらゆる場面で、自分より相手を優先する反応が出やすい状態です。",
+      pain: "このまま続けると、人と関わるすべての場面で、あなたの本音は後回しにされ続けます。\n\n罪悪感で自分の意見が言えないまま、頑張っているのに満たされない感覚と、本当の気持ちを誰にも話せない孤独感が同時に積み重なっていく。\n\nそれは単なる疲労にとどまりません。自分の意思ややりたいこと、自分の心の感覚そのものが鈍っていき、感情を素通りさせる\"パススルー機能\"が、潜在意識の中により深く定着していきます。\n\n数年後、誰からも「いい人」だと言われながら、自分が本当は何を感じ、何を望んでいるのか、誰にも——自分自身にさえ——分からなくなっているかもしれません。",
+      gain: "人と関わるどの場面でも、「自分はどう思っているか」を主語にできるようになります。\n\n「いい人」という評判のためではなく、自分の意志で人と関わっている実感が持てる。\n\n「本当はこうしたい」という気持ちが、相手が誰であっても迷いなく浮かんできて、それを言葉と行動にできるようになっていく。\n\n自分の感情を後回しにせず、その場で認め、大切に扱えるようになります。\n\n本音を伝えても関係が壊れないことを、経験として知っている状態になっていきます。",
+      next: "そのために作ったのが、\"感情の調整役の卒業プログラム\"です。\n\nこのプログラムでは、人間関係全般で\"自分を主語にする\"練習を、対人・恋愛それぞれの場面ごとに実践していきます。"
+    },
+    "S,P": {
+      label: "対人×感覚 複合タイプ",
+      desc: "頼られることに慣れている一方で、自分が本当は何を感じているか分からなくなっていませんか。\n\n人の期待に応え続けるうちに、自分の感覚を後回しにする癖がついているのかもしれません。",
+      pain: "この状態が続くと、周りからの評価は上がる一方で、あなた自身の内側はどんどん空っぽになっていきます。\n\n常にエネルギー切れで休んでも疲れが取れないまま、頑張っているのに満たされない感覚だけが強くなっていく。\n\nそれは単なる疲労にとどまりません。自分の意思ややりたいこと、自分の心の感覚そのものが鈍っていき、感情を素通りさせる\"パススルー機能\"が、潜在意識の中により深く定着していきます。\n\n数年後、「頼れる人」という評判だけが残り、自分が何のために頑張っているのか、本当は何がしたいのか、見失ったままになっているかもしれません。",
+      gain: "頼まれごとを引き受ける前に、自分の気持ちを確認する余白ができます。\n\n評価のためではなく、自分が本当にやりたいことのために動けている感覚が戻ってくる。\n\n「これは本当にやりたいことか」がその場で分かるようになり、やりたいことにはためらわず、そうでないことには自然と距離を置けるようになっていく。\n\n自分の感情に気づき、それを尊重して行動を選べることが、当たり前になります。\n\n「頼れる人」でありながら、自分の感覚も置き去りにしない、そのバランスが取れるようになります。",
+      next: "そのために作ったのが、\"感情の調整役の卒業プログラム\"です。\n\nこのプログラムでは、頼まれごとを引き受ける前に自分の気持ちを確認する一呼吸を、一緒に育てていきます。"
+    },
+    "R,P": {
+      label: "恋愛×感覚 複合タイプ",
+      desc: "パートナーの希望を優先する一方で、自分が何を望んでいるかが分かりにくくなっていませんか。\n\n相手に合わせることに慣れすぎて、自分の感覚が置き去りになっているサインです。",
+      pain: "このまま自分の感覚を置き去りにし続けると、パートナーシップの中で\"自分がいない\"感覚がどんどん強くなります。\n\n本当の気持ちを誰にも話せない孤独感を抱えながら、罪悪感で自分の意見が言えない状態が関係の中で常態化していく。\n\nそれは単なる疲労にとどまりません。自分の意思ややりたいこと、自分の心の感覚そのものが鈍っていき、感情を素通りさせる\"パススルー機能\"が、潜在意識の中により深く定着していきます。\n\n数年後、一緒にいるのに孤独だと感じたり、なぜこの関係を続けているのか分からなくなったりする日が来るかもしれません。",
+      gain: "パートナーと一緒にいながら、自分の希望や感覚もちゃんと感じられるようになります。\n\n「一緒にいるのに孤独」ではなく、「一緒にいて、自分でもいられる」関係へ。\n\n「本当はこうしたい」という気持ちが、パートナーの前でも自然に浮かび、それを伝えて行動に移せるようになっていく。\n\n感じていることをその場でちゃんと自覚し、自分の感情を大切な情報として扱えるようになります。\n\n相手に合わせることと、自分を大切にすることを、両立できるようになっていきます。",
+      next: "そのために作ったのが、\"感情の調整役の卒業プログラム\"です。\n\nこのプログラムでは、恋愛の場面で自分の希望を言葉にする練習と、内側の感覚を取り戻すワークを合わせて行っていきます。"
+    }
+  };
+
+  const allRoundType = {
+    label: "全方位タイプ",
+    desc: "家族にも、職場にも、恋愛にも、同じくらい気を遣っていませんか。\n\nそれは、あなたの中の\"調整役\"がどんな場面でも自動的に発動してしまっている状態です。",
+    pain: "このまま何も変えずにいると、人と関わるすべての場面が消耗の対象になり続けます。\n\n常にエネルギー切れで、罪悪感で自分の意見が言えず、本当の気持ちを誰にも話せない孤独感が、あらゆる関係の中に広がっていく。\n\nそれは単なる疲労にとどまりません。自分の意思ややりたいこと、自分の心の感覚そのものが鈍っていき、感情を素通りさせる\"パススルー機能\"が、潜在意識の中により深く定着していきます。\n\n数年後、どこにいても気を張り続け、本当の意味で休める瞬間がないまま、このパターンが一生続くという感覚だけが積み重なった人生になっているかもしれません。",
+    gain: "家族にも、職場にも、恋愛にも、\"気を遣うかどうか\"を自分で選べるようになります。\n\nどの関係においても、力を抜いていい瞬間があることを知っている状態。\n\nどの場面でも「自分は今どうしたいか」がはっきり分かるようになり、それを迷わず行動に移せるようになっていく。\n\n喜びも、疲れも、違和感も、その場でちゃんと感じ取り、自分を尊重する選択ができるようになります。\n\n人と関わることが、消耗ではなく、選択できるものに変わっていきます。",
+    next: "そのために作ったのが、\"感情の調整役の卒業プログラム\"です。\n\nこのプログラムでは、\"どこで自分が調整役になっているか\"を、5つのステップで丁寧に見分けていきます。"
+  };
+
+  function showResult(){
+    // percentages
+    const pct = {};
+    Object.keys(scores).forEach(k => { pct[k] = Math.round((scores[k] / maxScore[k]) * 100); });
+
+    const maxPct = Math.max(...Object.values(pct));
+    const topAxes = Object.keys(pct).filter(k => pct[k] >= maxPct - 15 && maxPct > 0);
+
+    let result;
+    if(topAxes.length >= 3 || maxPct === 0){
+      result = allRoundType;
+    } else if(topAxes.length === 2){
+      const key = topAxes.sort().join(',');
+      result = comboTypes[key] || allRoundType;
+    } else {
+      result = singleTypes[topAxes[0]];
+    }
+
+    document.getElementById('resultLabel').textContent = result.label;
+    document.getElementById('resultDesc').textContent = result.desc;
+    document.getElementById('resultPain').textContent = result.pain;
+    document.getElementById('resultGain').textContent = result.gain;
+    document.getElementById('resultNext').textContent = result.next;
+
+    // score bars
+    const panel = document.getElementById('scorePanel');
+    panel.innerHTML = '';
+    Object.keys(axisMeta).forEach(k => {
+      const row = document.createElement('div');
+      row.className = 'score-row';
+      row.innerHTML = `
+        <div class="row-top"><span class="axis-name">${axisMeta[k].name}(${axisMeta[k].full})</span><span>${pct[k]}%</span></div>
+        <div class="bar-track"><div class="bar-fill" style="width:${pct[k]}%"></div></div>
+      `;
+      panel.appendChild(row);
+    });
+
+    document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+    document.getElementById('screen-result').classList.add('active');
+    const fills = progressBar.querySelectorAll('.fill');
+    fills.forEach(f => f.style.width = '100%');
+    window.scrollTo({top:0, behavior:'smooth'});
+
+    // ===== Instagram DM直リンク & 送信テキストの設定 =====
+    document.getElementById('sendText').textContent =
+      `「${result.label}、と診断されました」とだけ送っていただければ大丈夫です`;
+
+    const dmLinkEl = document.getElementById('dmLink');
+    dmLinkEl.href = `https://www.instagram.com/${IG_USERNAME}/`;
+    dmLinkEl.addEventListener('click', function(e){
+      e.preventDefault();
+      const appUrl = `instagram://user?username=${IG_USERNAME}`;
+      const webUrl = `https://www.instagram.com/${IG_USERNAME}/`;
+      const fallback = setTimeout(() => { window.location.href = webUrl; }, 700);
+      window.addEventListener('blur', () => clearTimeout(fallback), { once: true });
+      window.location.href = appUrl;
+    });
+  }
+</script>
+
+</body>
+</html>
