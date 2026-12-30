@@ -42,15 +42,17 @@ def main(src, keep_path, edited):
         if n / FPS >= 1.0:
             # audio: correlate 0.8 s of the edit against the source with +-0.25 s slack
             x = audio(edited, pos + 0.1, 0.8)
-            y = audio(src, first / FPS + 0.1 - 0.25, 1.3)
+            slack = min(0.25, first / FPS + 0.1)  # can't look before the start of the file
+            y = audio(src, first / FPS + 0.1 - slack, 0.8 + slack + 0.25)
             if len(x) and len(y) > len(x) and x.std() > 50:
-                a_ms = (np.argmax(np.correlate(y, x, "valid")) / 8000 - 0.25) * 1000
+                a_ms = (np.argmax(np.correlate(y, x, "valid")) / 8000 - slack) * 1000
                 # video: best-matching source frame for the edit's 10th frame, +-5 frames
                 e = frames(edited, pos, 12)
-                s = frames(src, first / FPS - 5 / FPS, 22)
-                if len(e) > 10 and len(s) >= 21:
+                back = min(5, first)  # frames we can look before the piece
+                s = frames(src, (first - back) / FPS, 16 + back)
+                if len(e) > 10 and len(s) >= 16 + back - 1:
                     errs = [np.abs(s[k] - e[10]).mean() for k in range(len(s))]
-                    v_ms = (int(np.argmin(errs)) - 15) * 1000 / FPS
+                    v_ms = (int(np.argmin(errs)) - (10 + back)) * 1000 / FPS
                 else:
                     v_ms = 0.0
                 bad = abs(a_ms) > MAX_MS or abs(v_ms) > MAX_MS or abs(a_ms - v_ms) > MAX_MS
