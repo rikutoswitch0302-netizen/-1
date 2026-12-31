@@ -22,3 +22,11 @@ Before delivering any edited video:
 2. For a re-render built on that cut, check that its video and audio streams
    are the same length as the cut's (within one frame).
 3. If a check fails, fix it before sending the file; never send it "as is".
+
+## Colour: tone-map HDR footage
+
+iPhone clips are usually HDR (HLG, BT.2020, 10-bit). Converted to 8-bit without
+tone mapping they look grey and washed out. Before cutting, check
+`ffprobe ... color_transfer`; if it is `arib-std-b67` or `smpte2084`, tone-map
+to SDR BT.709 (zscale + tonemap=hable) and tag outputs as bt709. `cut.py`
+refuses HDR input.
